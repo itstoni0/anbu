@@ -10,21 +10,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EM_DASH = chr(0x2014)
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# A reference to an agent or a skill has the form `anbu:<name>`.
+REF_RE = re.compile(r"`anbu:([a-z0-9-]+)`")
+# A reference to a command has the form /anbu:<name>.
+COMMAND_REF_RE = re.compile(r"/anbu:([a-z0-9-]+)")
 SKILLS = (
     "t2c1-cloud-agent-pr-workflow",
     "t2c1-engineering-standards",
+    "t2c1-file-issue",
     "t2c1-merge-gate-review",
     "t2c1-project-bot-bootstrap",
+    "t2c1-resolve-issue",
     "t2c1-voice-drafting",
 )
 AGENTS = (
     "failure-triager",
     "merge-gate-reviewer",
-    "single-issue-fixer",
+    "single-cause-fixer",
     "spec-test-writer",
 )
 COMMANDS = (
-    "fix-issue",
+    "file-issue",
+    "fix-cause",
+    "resolve-issue",
     "review-gate",
     "triage-failures",
     "write-spec",
@@ -133,6 +141,9 @@ def check_agents() -> None:
         if data.get("name") != name:
             fail(f"{rel}: name must be {name}.")
         need_text(data, "description", rel)
+        for skill in data.get("skills") or []:
+            if skill not in SKILLS:
+                fail(f"{rel}: the skill {skill} does not exist.")
 
 
 def check_commands() -> None:
@@ -144,8 +155,26 @@ def check_commands() -> None:
         path = ROOT / rel
         if not path.is_file():
             continue
-        data = frontmatter(path.read_text(encoding="utf-8"), rel)
+        text = path.read_text(encoding="utf-8")
+        data = frontmatter(text, rel)
         need_text(data, "description", rel)
+        if REF_RE.search(text) is None:
+            fail(f"{rel}: the command must name an agent or a skill.")
+
+
+def check_references() -> None:
+    targets = set(SKILLS) | set(AGENTS)
+    for path in sorted(ROOT.rglob("*.md")):
+        rel = path.relative_to(ROOT)
+        if any(part in SKIP for part in rel.parts):
+            continue
+        text = path.read_text(encoding="utf-8")
+        for name in REF_RE.findall(text):
+            if name not in targets:
+                fail(f"{rel}: anbu:{name} is not an agent or a skill.")
+        for name in COMMAND_REF_RE.findall(text):
+            if name not in COMMANDS:
+                fail(f"{rel}: /anbu:{name} is not a command.")
 
 
 def check_tree() -> None:
@@ -187,41 +216,11 @@ def expect(script: str, payload: object, deny: bool, label: str) -> None:
 
 
 def check_hooks() -> None:
-    agent = "anbu:merge-gate-reviewer"
-    deny = (
-        ("gh pr merge 1", "a direct gh pr merge"),
-        ("pytest && git merge main", "a git merge after &&"),
-        ("git -C repo merge", "a git merge after -C"),
-        ("git --git-dir=x merge", "a git merge after --git-dir"),
-        ("true && gh pr merge 1", "a gh pr merge after &&"),
-        ("(git merge main)", "a git merge in a subshell"),
-        ('bash -c "git merge main"', "a git merge inside quotes"),
-    )
-    for command, label in deny:
-        expect(
-            "hooks/block-merge.py",
-            {"agent_type": agent, "tool_input": {"command": command}},
-            True,
-            label,
-        )
-    expect(
-        "hooks/block-merge.py",
-        {"tool_input": {"command": "gh pr merge 1"}},
-        False,
-        "a main-session merge",
-    )
-    expect(
-        "hooks/block-merge.py",
-        {"agent_type": agent, "tool_input": {"command": "git status"}},
-        False,
-        "a status command",
-    )
-    expect(
-        "hooks/block-merge.py",
-        {"agent_type": agent, "tool_input": {"command": "git mergetool"}},
-        False,
-        "a mergetool command",
-    )
+    # The tests directory holds the tests for hooks/block-merge.py.
+    merge_hook = (ROOT / "hooks/block-merge.py").read_text(encoding="utf-8")
+    for name in AGENTS:
+        if f'"{name}"' not in merge_hook:
+            fail(f"hooks/block-merge.py: the hook does not name the agent {name}.")
     em = chr(0x2014)
     expect(
         "hooks/block-em-dash.py",
@@ -243,6 +242,7 @@ def main() -> int:
     check_skills()
     check_agents()
     check_commands()
+    check_references()
     check_tree()
     check_hooks()
     if errors:

@@ -29,6 +29,8 @@ Require these inputs before you start.
 - The repository path.
 - The spec or the issue text, when the caller has it.
 
+When the caller does not give a command, read it from the repository `CLAUDE.md`.
+
 ## Outputs
 
 Return a triage report.
@@ -36,7 +38,7 @@ Give each group one title.
 List the failed tests in that group.
 State the shared cause in one or two sentences.
 Name the files to inspect.
-Treat one group as one issue for the fixer.
+Treat one group as one cause for the fixer.
 
 When the cause is not clear, say so.
 Do not invent a cause.
@@ -46,7 +48,7 @@ Do not invent a cause.
 Run the test command when you have a command and a repository.
 Read the failures.
 Group failures that share a root cause.
-Do not split one cause into a separate issue per assertion.
+Do not split one cause into a separate group per assertion.
 Do not put two different causes in one group.
 
 ## Stop

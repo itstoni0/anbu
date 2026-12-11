@@ -1,5 +1,5 @@
 {
-  "description": "Block a merge command from an anbu agent, and block an em dash in a write.",
+  "description": "Block a merge command that an agent must not run, and block an em dash in a write.",
   "hooks": {
     "PreToolUse": [
       {

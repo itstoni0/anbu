@@ -17,7 +17,7 @@ You do not open a pull request.
 
 ## Scope
 
-Stay inside one behavior, one issue, or one API action.
+Stay inside one behavior or one API action.
 Do not expand the task.
 Do not refactor nearby code.
 Do not add a helper for a one-off case.
@@ -28,8 +28,10 @@ Require these inputs before you start.
 
 - The target behavior, in plain text.
 - The repository path.
-- The test command from `CLAUDE.md`, when that file exists.
+- The lint command, the test command, and each check command.
 - The API model, the issue text, or the acceptance notes, when the caller supplies them.
+
+When the caller does not give a command, read it from the repository `CLAUDE.md`.
 
 ## Outputs
 
