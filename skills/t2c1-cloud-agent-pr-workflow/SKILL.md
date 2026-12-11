@@ -12,13 +12,15 @@ Follow this workflow when you manage a pull request.
 Read the target repository `CLAUDE.md` first.
 Confirm these facts in that file.
 
-- The branch rules
-- The linter config
+- The tracker
+- The default branch and the branch pattern
+- The lint command, the test command, and each check command
 - Any documented workflow exception
 
 One example is a direct-to-main workflow.
-Launch a Cursor cloud agent for a non-trivial investigation or code change.
-Do not clone the repository for that work when a cloud agent can do it.
+Ask the user when `CLAUDE.md` does not give a fact that you need.
+Delegate a non-trivial investigation or code change to an agent when the session has an agent tool.
+Use the `anbu:t2c1-resolve-issue` skill to take a tracker issue to a pull request.
 
 ## Prompt structure
 
@@ -27,17 +29,17 @@ The structure is Reason, then Act, then Observe.
 State the scope boundaries in the prompt.
 State the phased review gates in the prompt.
 State the production safety guardrails in the prompt.
-Include the project branch name pattern.
+Include the branch pattern from `CLAUDE.md`.
 
-One pattern is `<user>/<key>-<number>-<short-description>` when the work uses Linear.
 Forbid em dashes in the prompt.
 Tell the agent to write these texts in ASD-STE100 Simplified Technical English.
 
 - PR descriptions
 - Commit messages
 - Code comments
-- Linear comments
-- GitHub comments
+- Tracker comments
+- Review comments
+
 t2c1 Engineering Standards states the STE rules.
 
 ## Pull request rules
@@ -48,12 +50,13 @@ Give only the context that another engineer needs.
 Write these texts in ASD-STE100 Simplified Technical English.
 
 - PR descriptions
-- Linear ticket comments
+- Tracker comments
 - Status updates
 
 Use short sentences, the active voice, and one instruction per sentence.
 Use the same term for the same thing.
+Name the tracker issue that the pull request closes.
 An agent drafts the change and verifies the change.
 The human reviewer reviews the change and merges the change.
 For an infrastructure change, PR review is the deployment gate.
-A merge to `main` starts the pipeline apply.
+A merge to the default branch starts the pipeline apply.

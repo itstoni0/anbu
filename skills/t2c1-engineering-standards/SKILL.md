@@ -19,6 +19,14 @@ Write agent technical text in ASD-STE100 Simplified Technical English.
 
 The next section states the STE rules.
 
+## People
+
+Do not name a person in a PR, an issue, a comment, a decision record, or a doc.
+Do not ask a named person to approve, confirm, or decide.
+Write a role in place of a name.
+One example is "the human reviewer".
+Name a person only when the user asks in that session.
+
 ## Written content (ASD-STE100)
 
 This rule covers every technical text that an agent writes.

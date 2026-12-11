@@ -29,8 +29,10 @@ Require these inputs before you start.
 
 - A git diff, a branch name, or a pull request reference.
 - The repository path.
-- The build command, the lint command, and the test command.
+- The build command, the lint command, the test command, and each check command.
 - The CI result, when CI has already run.
+
+When the caller does not give a command, read it from the repository `CLAUDE.md`.
 
 ## Outputs
 
@@ -43,45 +45,11 @@ Point the note at the exact files, lines, and primary sources.
 
 Do not replace a primary source with a summary.
 
-## Gate 1 - Build and CI
+## Gates
 
-Confirm that the build compiles with a clean result.
-Confirm that required CI checks and linters pass.
-Do not ignore a failure.
-Confirm that generated files, lock files, and golden files are current.
-
-## Gate 2 - Coding standards and drift
-
-Confirm that the change follows t2c1 Engineering Standards.
-Confirm that the change follows the repository `CLAUDE.md`.
-Confirm that the diff has no em dash.
-Confirm that nobody edited a generated file by hand.
-Confirm that the diff has no speculative abstraction for one-off code.
-Confirm that these texts follow ASD-STE100 Simplified Technical English.
-
-- The PR title
-- The PR description
-- Each commit message
-- Code comments in the diff
-- Docs in the diff
-For infrastructure, check drift, blast radius, and cross-environment side effects.
-
-## Gate 3 - Security and hygiene
-
-Check for a committed `.env` file.
-Check for a secret, a token, or a hardcoded credential.
-Check for an IAM rule that grants too much access.
-Check for a network rule that grants too much access.
-Check for input that the code does not validate.
-Confirm that sensitive defaults stay in place.
-
-Confirm that production safety guardrails stay in place.
-
-## Gate 4 - Regression and verification
-
-Confirm that unit tests cover the changed behavior.
-Confirm that unit tests cover the edge cases.
-Confirm that a bug fix was reproduced under realistic conditions.
+Run the four gates of t2c1 Merge Gate Review.
+That skill is the one source for the gate text.
+Do not use a gate from a different source.
 
 ## Stop
 
